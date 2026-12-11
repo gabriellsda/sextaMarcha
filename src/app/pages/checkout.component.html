@@ -31,6 +31,10 @@
         }
       </div>
 
+      @if (course.priceCents == null) {
+      <p class="hint">Preço a confirmar.</p>
+      } @else {
+
       <div class="form-grid">
         <label class="full">
           Nome completo
@@ -112,6 +116,7 @@
       }
 
       <button type="submit" class="pay">Continuar →</button>
+      }
     </form>
     }
 
@@ -123,10 +128,12 @@
 
     <section class="checkout-card pay-card">
       <h2>{{ course.title }}</h2>
+      @if (valorMockCentavos != null) {
       <div class="price-line total">
         <span>Valor simulado</span>
         <strong>{{ valorMockCentavos / 100 | currency: "BRL" }}</strong>
       </div>
+      }
       <p class="sandbox">Pagamento simulado</p>
       @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>

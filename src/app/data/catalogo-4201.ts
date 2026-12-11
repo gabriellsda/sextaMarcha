@@ -8,6 +8,8 @@ interface LinhaCatalogo {
   idturma: string;
   idcfc: string;
   idatendente: string;
+  /** Preço de venda ao cliente, em centavos. Null deixa a compra bloqueada. */
+  priceCents: number | null;
 }
 
 const TABELA_71: readonly LinhaCatalogo[] = [
@@ -18,6 +20,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "682",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: 12000,
   },
   {
     title: "Preventivo de Reciclagem",
@@ -26,6 +29,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "682",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: 17900,
   },
   {
     title: "Condutores de Veículos de Transporte de Produtos Perigosos",
@@ -34,6 +38,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Atualização — Transporte de Produtos Perigosos",
@@ -42,6 +47,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Condutores de Veículo de Transporte Coletivo de Passageiros",
@@ -50,6 +56,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Atualização — Transporte Coletivo de Passageiros",
@@ -58,6 +65,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Condutores de Veículos de Emergência",
@@ -66,6 +74,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: 29000, // Capacitação
   },
   {
     title: "Atualização — Veículos de Emergência",
@@ -74,6 +83,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: 20900, // Atualização de emergência
   },
   {
     title: "Condutores de Veículos de Transporte de Escolares",
@@ -82,6 +92,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Atualização — Transporte de Escolares",
@@ -90,6 +101,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Condutores de Veículo de Transporte de Carga Indivisível",
@@ -98,6 +110,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
   {
     title: "Atualização — Transporte de Carga Indivisível",
@@ -106,6 +119,7 @@ const TABELA_71: readonly LinhaCatalogo[] = [
     idturma: "652",
     idcfc: "4201",
     idatendente: "7",
+    priceCents: null,
   },
 ];
 
@@ -114,7 +128,7 @@ export const CATALOGO_4201: readonly EnrollmentCourse[] = TABELA_71.map(
     id: linha.idcurso,
     title: linha.title,
     referenceCode: linha.idcurso,
-    priceCents: null,
+    priceCents: linha.priceCents,
     integration: {
       idcurso: linha.idcurso,
       idoferta: linha.idoferta,

@@ -9,7 +9,7 @@ import {
   matriculaHasFinanceiro,
 } from "../core/matricula-draft";
 import { offerByReference } from "../data/homologation-catalog";
-import { confirmarPagamentoMock, VALOR_MOCK_CENTAVOS } from "../core/pagamento-mock";
+import { confirmarPagamentoMock } from "../core/pagamento-mock";
 import { StudentEnrollment } from "../models/enrollment.model";
 
 type CheckoutStep = "cadastro" | "pagamento" | "retorno";
@@ -65,7 +65,7 @@ export class CheckoutComponent {
   readonly error = signal("");
   readonly prepared = signal<MatriculaEnvelope | null>(null);
   readonly acesso = signal("");
-  readonly valorMockCentavos = VALOR_MOCK_CENTAVOS;
+  readonly valorMockCentavos = this.course?.priceCents ?? null;
   /** O mock não grava o pedido como pago. */
   readonly orderMarkedPaid = false;
   private enviando = false;
@@ -97,7 +97,11 @@ export class CheckoutComponent {
   }
 
   saveAndContinue() {
-    if (!this.course || !this.studentReady()) {
+    if (!this.course || this.course.priceCents == null) {
+      this.error.set("Preço a confirmar.");
+      return;
+    }
+    if (!this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
       return;
     }
@@ -115,11 +119,17 @@ export class CheckoutComponent {
 
   async confirmMockPayment() {
     if (this.enviando) return;
-    if (!this.course || !this.studentReady()) {
+    if (!this.course || this.course.priceCents == null) {
+      this.error.set("Preço a confirmar.");
+      this.step.set("cadastro");
+      return;
+    }
+    if (!this.studentReady()) {
       this.error.set("Confira os dados do aluno antes de continuar.");
       this.step.set("cadastro");
       return;
     }
+    const valorCentavos = this.course.priceCents;
     this.persistCadastro();
     let envelope: MatriculaEnvelope;
     try {
@@ -137,7 +147,7 @@ export class CheckoutComponent {
     }
     let pagamento;
     try {
-      pagamento = confirmarPagamentoMock();
+      pagamento = confirmarPagamentoMock(valorCentavos);
     } catch {
       this.error.set("Não foi possível concluir.");
       return;

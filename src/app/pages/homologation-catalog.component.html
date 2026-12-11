@@ -29,6 +29,11 @@
           @if (item.offer; as offer) {
           <div class="section-kicker">OFERTA</div>
           <h2>{{ offer.title }}</h2>
+          @if (offer.priceCents != null) {
+          <p class="price-line total"><span>Valor</span><strong>{{ offer.priceCents / 100 | currency: "BRL" }}</strong></p>
+          } @else {
+          <p class="hint">Preço a confirmar.</p>
+          }
           <label class="link-field">
             Link
             <input readonly [value]="dispatcherLink(offer.referenceCode)" />

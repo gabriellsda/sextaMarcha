@@ -1,5 +1,5 @@
-/** Valor de tela. Não é cobrado, não vai ao Firebase e não entra na matrícula. */
-export const VALOR_MOCK_CENTAVOS = 1000;
+/** Preços de venda confirmados, em centavos. O mock não cobra e não vai ao Firebase. */
+export const PRECOS_CONFIRMADOS_CENTAVOS = [12000, 17900, 20900, 29000] as const;
 
 export interface PagamentoMock {
   valorCentavos: number;
@@ -7,13 +7,20 @@ export interface PagamentoMock {
   confirmado: true;
 }
 
-/** Confirma só na memória. Não chama gateway. */
-export function confirmarPagamentoMock(): PagamentoMock {
-  if (!Number.isSafeInteger(VALOR_MOCK_CENTAVOS) || VALOR_MOCK_CENTAVOS <= 0) {
-    throw new Error("Valor simulado inválido.");
+export function precoConfirmado(valorCentavos: number): boolean {
+  return (
+    Number.isSafeInteger(valorCentavos) &&
+    (PRECOS_CONFIRMADOS_CENTAVOS as readonly number[]).includes(valorCentavos)
+  );
+}
+
+/** Confirma só na memória, pelo preço do curso. Não chama gateway. */
+export function confirmarPagamentoMock(valorCentavos: number): PagamentoMock {
+  if (!precoConfirmado(valorCentavos)) {
+    throw new Error("Preço a confirmar.");
   }
   return {
-    valorCentavos: VALOR_MOCK_CENTAVOS,
+    valorCentavos,
     moeda: "BRL",
     confirmado: true,
   };
