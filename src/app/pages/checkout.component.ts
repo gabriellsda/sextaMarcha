@@ -2,6 +2,10 @@ import { Component, inject, signal } from "@angular/core";
 import { CurrencyPipe } from "@angular/common";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, RouterLink } from "@angular/router";
+import { httpsCallable } from "firebase/functions";
+
+import { environment } from "../../environments/environment";
+import { functions } from "../core/firebase";
 
 import {
   buildMatriculaEnvelope,
@@ -59,7 +63,19 @@ interface SavedCadastro {
 export class CheckoutComponent {
   private readonly route = inject(ActivatedRoute);
   readonly token = this.route.snapshot.paramMap.get("token") ?? "";
-  readonly course = offerByReference(this.token);
+  readonly pedidoToken = /^[a-f0-9]{64}$/.test(this.token);
+  readonly modoTesteLocal =
+    environment.pagamentoSimulado === true &&
+    typeof location !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(location.hostname);
+  readonly course = this.pedidoToken ? null : offerByReference(this.token);
+  readonly statusPedido = signal<{
+    courseTitle: string;
+    amountCents: number;
+    paymentStatus: string;
+    enrollmentStatus: string;
+    acesso: string;
+  } | null>(null);
   readonly categories = CATEGORIES;
   readonly step = signal<CheckoutStep>("cadastro");
   readonly error = signal("");
@@ -94,6 +110,63 @@ export class CheckoutComponent {
 
   constructor() {
     this.restoreCadastro();
+    if (this.pedidoToken) void this.carregarStatus();
+  }
+
+  async carregarStatus() {
+    if (!functions) {
+      this.error.set("Pagamento indisponível.");
+      return;
+    }
+    try {
+      const fn = httpsCallable<
+        { token: string },
+        {
+          courseTitle: string;
+          amountCents: number;
+          paymentStatus: string;
+          enrollmentStatus?: string;
+          acesso?: string;
+        }
+      >(functions, "getPublicCheckout");
+      const result = await fn({ token: this.token });
+      this.statusPedido.set({
+        courseTitle: result.data.courseTitle,
+        amountCents: result.data.amountCents,
+        paymentStatus: result.data.paymentStatus,
+        enrollmentStatus: result.data.enrollmentStatus ?? "not_requested",
+        acesso: result.data.acesso ?? "",
+      });
+      this.error.set("");
+    } catch {
+      this.error.set("Pedido indisponível.");
+    }
+  }
+
+  async pagarMercadoPago() {
+    if (this.enviando || this.modoTesteLocal) return;
+    if (!functions) {
+      this.error.set("Pagamento indisponível.");
+      return;
+    }
+    this.enviando = true;
+    this.error.set("");
+    try {
+      const fn = httpsCallable<{ token: string }, { url: string }>(
+        functions,
+        "createMercadoPagoCheckout",
+      );
+      const result = await fn({ token: this.token });
+      if (!result.data.url.startsWith("https://")) {
+        this.error.set("Pagamento indisponível.");
+        return;
+      }
+      location.assign(result.data.url);
+    } catch {
+      this.error.set("Pagamento indisponível.");
+    } finally {
+      this.enviando = false;
+    }
   }
 
   saveAndContinue() {
@@ -118,6 +191,10 @@ export class CheckoutComponent {
   }
 
   async confirmMockPayment() {
+    if (!this.modoTesteLocal) {
+      this.error.set("O pagamento abre no Mercado Pago.");
+      return;
+    }
     if (this.enviando) return;
     if (!this.course || this.course.priceCents == null) {
       this.error.set("Preço a confirmar.");

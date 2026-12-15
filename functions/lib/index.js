@@ -33,7 +33,7 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.whatsappWebhook = exports.sendCommercialWhatsApp = exports.sendWhatsAppTest = exports.saveAdminCatalog = exports.listAdminCatalog = exports.confirmTestEnrollment = exports.savePartnerFinance = exports.getCommercialOffer = exports.createCommercialOffer = exports.createPartnerCourseRequest = exports.resendPartnerWelcome = exports.updatePartnerRelationship = exports.releasePartnerPortal = exports.registerPendingPartner = exports.renewCheckoutLink = exports.confirmSandboxCheckout = exports.getPublicCheckout = exports.listCourseOffers = exports.simulateCoursePayment = exports.listCourseOrders = exports.createTestCourseOrder = exports.setPartnerStatus = exports.registerPartner = exports.submitLead = void 0;
+exports.whatsappWebhook = exports.sendCommercialWhatsApp = exports.sendWhatsAppTest = exports.saveAdminCatalog = exports.listAdminCatalog = exports.confirmTestEnrollment = exports.savePartnerFinance = exports.getCommercialOffer = exports.createCommercialOffer = exports.createPartnerCourseRequest = exports.resendPartnerWelcome = exports.updatePartnerRelationship = exports.releasePartnerPortal = exports.registerPendingPartner = exports.consultarCertificado = exports.mercadoPagoWebhook = exports.createMercadoPagoCheckout = exports.renewCheckoutLink = exports.getPublicCheckout = exports.listCourseOffers = exports.listCourseOrders = exports.createTestCourseOrder = exports.setPartnerStatus = exports.registerPartner = exports.submitLead = void 0;
 const https_1 = require("firebase-functions/v2/https");
 const app_1 = require("firebase-admin/app");
 const firestore_1 = require("firebase-admin/firestore");
@@ -174,15 +174,16 @@ exports.setPartnerStatus = (0, https_1.onCall)({ region: "southamerica-east1", e
 var course_orders_1 = require("./course-orders");
 Object.defineProperty(exports, "createTestCourseOrder", { enumerable: true, get: function () { return course_orders_1.createTestCourseOrder; } });
 Object.defineProperty(exports, "listCourseOrders", { enumerable: true, get: function () { return course_orders_1.listCourseOrders; } });
-var payment_simulator_1 = require("./payment-simulator");
-Object.defineProperty(exports, "simulateCoursePayment", { enumerable: true, get: function () { return payment_simulator_1.simulateCoursePayment; } });
 var course_catalog_1 = require("./course-catalog");
 Object.defineProperty(exports, "listCourseOffers", { enumerable: true, get: function () { return course_catalog_1.listCourseOffers; } });
 var checkout_1 = require("./checkout");
 Object.defineProperty(exports, "getPublicCheckout", { enumerable: true, get: function () { return checkout_1.getPublicCheckout; } });
-Object.defineProperty(exports, "confirmSandboxCheckout", { enumerable: true, get: function () { return checkout_1.confirmSandboxCheckout; } });
 var course_orders_2 = require("./course-orders");
 Object.defineProperty(exports, "renewCheckoutLink", { enumerable: true, get: function () { return course_orders_2.renewCheckoutLink; } });
+var mercadopago_1 = require("./mercadopago");
+Object.defineProperty(exports, "createMercadoPagoCheckout", { enumerable: true, get: function () { return mercadopago_1.createMercadoPagoCheckout; } });
+Object.defineProperty(exports, "mercadoPagoWebhook", { enumerable: true, get: function () { return mercadopago_1.mercadoPagoWebhook; } });
+Object.defineProperty(exports, "consultarCertificado", { enumerable: true, get: function () { return mercadopago_1.consultarCertificado; } });
 var partner_onboarding_1 = require("./partner-onboarding");
 Object.defineProperty(exports, "registerPendingPartner", { enumerable: true, get: function () { return partner_onboarding_1.registerPendingPartner; } });
 Object.defineProperty(exports, "releasePartnerPortal", { enumerable: true, get: function () { return partner_onboarding_1.releasePartnerPortal; } });

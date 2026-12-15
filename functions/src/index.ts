@@ -180,10 +180,10 @@ export const setPartnerStatus = onCall(
 );
 
 export { createTestCourseOrder, listCourseOrders } from "./course-orders";
-export { simulateCoursePayment } from "./payment-simulator";
 export { listCourseOffers } from "./course-catalog";
-export {getPublicCheckout, confirmSandboxCheckout} from "./checkout";
-export {renewCheckoutLink} from "./course-orders";
+export { getPublicCheckout } from "./checkout";
+export { renewCheckoutLink } from "./course-orders";
+export { createMercadoPagoCheckout, mercadoPagoWebhook, consultarCertificado } from "./mercadopago";
 
 export { registerPendingPartner, releasePartnerPortal, updatePartnerRelationship, resendPartnerWelcome, createPartnerCourseRequest } from './partner-onboarding';
 export { createCommercialOffer, getCommercialOffer, savePartnerFinance, confirmTestEnrollment } from './commercial-offers';

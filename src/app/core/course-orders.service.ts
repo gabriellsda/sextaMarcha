@@ -105,25 +105,4 @@ export class CourseOrdersService {
   clear() {
     this.orders.set([]);
   }
-
-  async simulatePayment(orderId: string) {
-    if (!functions) {
-      throw new Error("Firebase não configurado.");
-    }
-
-    const callable = httpsCallable<
-      { orderId: string },
-      {
-        ok: boolean;
-        alreadyProcessed: boolean;
-        orderId: string;
-      }
-    >(functions, "simulateCoursePayment");
-
-    const result = await callable({ orderId });
-
-    await this.refresh();
-
-    return result.data;
-  }
 }
