@@ -130,15 +130,7 @@ export class MasterComponent {
     this.error.set("");
 
     try {
-      const result = await this.courseOrders.simulatePayment(orderId);
-
-      await this.service.refresh();
-
-      this.paymentNotice.set(
-        result.alreadyProcessed
-          ? "Este pagamento já havia sido simulado."
-          : "Pagamento simulado e registros financeiros criados.",
-      );
+      this.paymentNotice.set("O pagamento é confirmado só pelo Mercado Pago, na página do pedido.");
     } catch (e) {
       console.error(e);
       this.error.set("Não foi possível confirmar o pagamento simulado.");

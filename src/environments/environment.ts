@@ -2,6 +2,8 @@
 
 export const environment = {
   production: false,
+  /** No localhost o pagar simula. Fora do localhost o botão abre o Mercado Pago. */
+  pagamentoSimulado: true,
 
   firebase: {
     apiKey: "AIzaSyBYVTq-iC1Kfk-QEFWSOz9qBiiJFxSC7gU",

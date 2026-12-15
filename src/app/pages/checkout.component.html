@@ -6,7 +6,38 @@
   </header>
 
   <main class="checkout-main">
-    @if (!course) {
+    @if (pedidoToken) {
+    <div class="checkout-heading">
+      <span>PAGAMENTO</span>
+      <h1>Confirme a compra<span class="accent">.</span></h1>
+    </div>
+    <section class="checkout-card pay-card">
+      @if (statusPedido(); as pedido) {
+      <h2>{{ pedido.courseTitle }}</h2>
+      <div class="price-line total">
+        <span>Total</span>
+        <strong>{{ pedido.amountCents / 100 | currency: "BRL" }}</strong>
+      </div>
+      <p>{{ pedido.paymentStatus === "paid" ? "Pagamento confirmado." : "Aguardando pagamento." }}</p>
+      @if (pedido.paymentStatus === "paid" && pedido.acesso) {
+      <div class="field">
+        <span>Código de acesso</span>
+        <strong>{{ pedido.acesso }}</strong>
+      </div>
+      <a class="pay portal-link" href="https://aularemota.icetran.com.br/">Acessar a plataforma →</a>
+      } @else if (modoTesteLocal) {
+      <p class="sandbox">Modo de teste local. O Mercado Pago não abre neste endereço.</p>
+      } @else if (pedido.paymentStatus !== "paid") {
+      <button type="button" class="pay" (click)="pagarMercadoPago()">Pagar →</button>
+      }
+      } @else {
+      <p class="hint">Carregando o pedido.</p>
+      }
+      @if (error()) {
+      <p class="error" role="alert">{{ error() }}</p>
+      }
+    </section>
+    } @else if (!course) {
     <div class="checkout-heading">
       <h1>Oferta indisponível<span class="accent">.</span></h1>
     </div>
@@ -134,11 +165,15 @@
         <strong>{{ valorMockCentavos / 100 | currency: "BRL" }}</strong>
       </div>
       }
+      @if (modoTesteLocal) {
       <p class="sandbox">Pagamento simulado</p>
+      <button type="button" class="pay" (click)="confirmMockPayment()">Pagar →</button>
+      } @else {
+      <p class="hint">O pagamento abre no Mercado Pago, pelo link do pedido.</p>
+      }
       @if (error()) {
       <p class="error" role="alert">{{ error() }}</p>
       }
-      <button type="button" class="pay" (click)="confirmMockPayment()">Pagar →</button>
       <button type="button" class="text-button" (click)="backToCadastro()">Voltar</button>
     </section>
     }

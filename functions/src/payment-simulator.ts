@@ -1,5 +1,5 @@
-import {onCall,HttpsError} from "firebase-functions/v2/https";
-/** Legado desativado: o fluxo de homologação deve passar pelo checkout do cliente. */
-export const simulateCoursePayment=onCall({region:"southamerica-east1",enforceAppCheck:true,maxInstances:5},async()=>{
- throw new HttpsError("failed-precondition","O pagamento de teste deve ser confirmado exclusivamente na página de compra do cliente.");
-});
+/**
+ * simulateCoursePayment saiu dos exports.
+ * Apagar a function já publicada exige um deploy explícito de remoção.
+ * Esse deploy não faz parte desta mudança.
+ */
