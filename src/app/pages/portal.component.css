@@ -954,6 +954,18 @@ th {
   line-height: 1.5;
 }
 
+.sm-sale-price {
+  color: var(--sm-orange);
+  font-size: 15px;
+  font-weight: 850;
+}
+
+.sm-sale-blocked {
+  color: #6d7580;
+  font-size: 12px;
+  font-weight: 800;
+}
+
 .sm-course-content h2 {
   margin: 0 0 11px;
   color: var(--sm-ink);

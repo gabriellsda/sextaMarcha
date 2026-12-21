@@ -6,7 +6,8 @@ import { CurrencyPipe, DecimalPipe } from "@angular/common";
 import { RouterLink } from "@angular/router";
 
 import { CommercialService } from "../core/commercial.service";
-import { Course, courses } from "../data/courses";
+import { CATALOGO_4201 } from "../data/catalogo-4201";
+import { Course, findCourse } from "../data/courses";
 import {
   DashboardLayoutComponent,
   DashboardSection,
@@ -18,6 +19,44 @@ import {
 } from "../core/course-orders.service";
 
 type SaleStep = "guide" | "details" | "student" | "review" | "success";
+
+interface PortalCourse extends Course {
+  priceCents: number | null;
+}
+
+const CONTEUDO_POR_CURSO: Record<string, string> = {
+  "118": "reciclagem",
+  "135": "preventiva",
+  "120": "mopp",
+  "121": "mopp",
+  "122": "coletivo",
+  "124": "coletivo",
+  "125": "emergencia",
+  "126": "emergencia",
+  "127": "escolar",
+  "128": "escolar",
+  "129": "indivisivel",
+  "130": "indivisivel",
+};
+
+const CURSO_DE_ATUALIZACAO = new Set(["121", "124", "126", "128", "130"]);
+
+function cursosComerciais(): PortalCourse[] {
+  return CATALOGO_4201.map((linha) => {
+    const base = findCourse(CONTEUDO_POR_CURSO[linha.id] ?? "");
+    if (!base) {
+      throw new Error(`Curso sem apresentação: ${linha.id}`);
+    }
+    return {
+      ...base,
+      id: linha.id,
+      title: linha.title,
+      hours: CURSO_DE_ATUALIZACAO.has(linha.id) ? undefined : base.hours,
+      offers: linha.priceCents == null ? [] : [linha.id],
+      priceCents: linha.priceCents,
+    };
+  });
+}
 
 @Component({
   standalone: true,
@@ -49,7 +88,7 @@ export class PortalComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.courseQuerySubscription = this.route.queryParamMap.subscribe(params => {
       const requested = params.get("curso");
-      const match = courses.find(c => c.id === requested);
+      const match = this.catalog.find((c) => c.id === requested);
       if (match) {
         this.selectedCourse.set(match);
         this.saleStep.set("details");
@@ -113,7 +152,7 @@ export class PortalComponent implements OnInit, OnDestroy {
   readonly service = inject(CommercialService);
   readonly courseOrders = inject(CourseOrdersService);
 
-  readonly catalog = courses;
+  readonly catalog = cursosComerciais();
   readonly section = signal<DashboardSection>("overview");
 
   readonly busy = signal(false);
@@ -124,14 +163,14 @@ export class PortalComponent implements OnInit, OnDestroy {
   readonly orderError = signal("");
   readonly orderSuccess = signal("");
 
-  readonly selectedCourse = signal<Course | null>(null);
+  readonly selectedCourse = signal<PortalCourse | null>(null);
   readonly saleStep = signal<SaleStep>("guide");
   readonly categoryFilter = signal("Todos");
   readonly courseSearch = signal("");
 
   readonly categories = [
     "Todos",
-    ...new Set(courses.map((course) => course.category)),
+    ...new Set(this.catalog.map((course) => course.category)),
   ];
 
   readonly saleTimeline = [
@@ -181,10 +220,7 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   student: StudentOrderInput = this.emptyStudent();
 
-  readonly testOfferId = "118sc-icetran";
-  readonly testOfferPriceCents = 12000;
-
-  get filteredCourses(): Course[] {
+  get filteredCourses(): PortalCourse[] {
     const search = this.courseSearch().trim().toLowerCase();
     const category = this.categoryFilter();
 
@@ -207,17 +243,16 @@ export class PortalComponent implements OnInit, OnDestroy {
 
   get selectedOfferId(): string | null {
     const course = this.selectedCourse();
-    if (!course) return null;
-
-    return course.offers?.includes(this.testOfferId) ? this.testOfferId : null;
+    return course?.priceCents != null ? course.id : null;
   }
 
   get canCreateTestOrder(): boolean {
-    return this.selectedOfferId === this.testOfferId;
+    return this.selectedCourse()?.priceCents != null;
   }
 
   get selectedPrice(): number | null {
-    return this.canCreateTestOrder ? this.testOfferPriceCents / 100 : null;
+    const cents = this.selectedCourse()?.priceCents;
+    return cents == null ? null : cents / 100;
   }
 
   private emptyStudent(): StudentOrderInput {
@@ -258,7 +293,7 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.orderError.set("");
   }
 
-  openCourse(course: Course) {
+  openCourse(course: PortalCourse) {
     this.selectedCourse.set(course);
     this.saleStep.set("details");
     this.go("new-sale");
@@ -280,15 +315,13 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.go("new-sale");
   }
 
-  selectCourseForSale(course: Course) {
+  selectCourseForSale(course: PortalCourse) {
     this.openCourse(course);
   }
 
   continueToStudent() {
     if (!this.canCreateTestOrder) {
-      this.orderError.set(
-        "Esta oferta ainda não está habilitada para homologação.",
-      );
+      this.orderError.set("Preço a confirmar.");
       return;
     }
 
@@ -300,7 +333,7 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.orderError.set("");
 
     if (!this.canCreateTestOrder) {
-      this.orderError.set("Selecione uma oferta habilitada.");
+      this.orderError.set("Preço a confirmar.");
       return;
     }
 
@@ -330,8 +363,9 @@ export class PortalComponent implements OnInit, OnDestroy {
     this.orderSuccess.set("");
 
     try {
-      if (!this.canCreateTestOrder) {
-        throw new Error("A oferta selecionada não está habilitada para teste.");
+      const course = this.selectedCourse();
+      if (!course || course.priceCents == null) {
+        throw new Error("Preço a confirmar.");
       }
 
       if (!this.orderConsent) {
@@ -342,11 +376,10 @@ export class PortalComponent implements OnInit, OnDestroy {
         this.orderRequestId = crypto.randomUUID();
       }
 
-      // Compatibilidade com o CourseOrdersService atual:
-      // ele ainda envia a oferta fixa 118sc-icetran.
       const created = await this.courseOrders.create(
         this.student,
         this.orderRequestId,
+        course.id,
       );
 
       this.orderSuccess.set(

@@ -338,11 +338,12 @@
                     </span>
                     }
 
-                    <span>
+                    <span [class.sm-sale-price]="course.priceCents != null"
+                        [class.sm-sale-blocked]="course.priceCents == null">
                         {{
-                        course.offers.length
-                        ? 'Homologação disponível'
-                        : 'Em preparação'
+                        course.priceCents != null
+                        ? (course.priceCents / 100 | currency:'BRL')
+                        : 'Preço a confirmar'
                         }}
                     </span>
                 </div>
@@ -547,22 +548,20 @@
                 </div>
 
                 @if (canCreateTestOrder) {
-                <h3>Reciclagem — Santa Catarina</h3>
+                <h3>{{ selectedCourse()?.title }}</h3>
 
                 <strong class="sm-offer-price">
                     {{ selectedPrice | currency:'BRL' }}
                 </strong>
 
                 <p class="muted">
-                    Oferta exclusiva de homologação.
-                    Nenhuma cobrança real será realizada.
+                    O aluno paga este valor no link de compra.
                 </p>
                 } @else {
-                <h3>Oferta em preparação</h3>
+                <h3>Preço a confirmar</h3>
 
                 <p class="muted">
-                    Estamos aguardando a confirmação de preço,
-                    disponibilidade e condições comerciais.
+                    Este curso ainda não está à venda.
                 </p>
                 }
             </div>
@@ -571,7 +570,7 @@
                 {{
                 canCreateTestOrder
                 ? 'Iniciar cadastro →'
-                : 'Indisponível para venda'
+                : 'Preço a confirmar'
                 }}
             </button>
         </div>

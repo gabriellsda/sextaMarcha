@@ -45,7 +45,7 @@ export class CourseOrdersService {
   readonly orders = signal<CourseOrderSummary[]>([]);
   readonly loading = signal(false);
 
-  async create(student: StudentOrderInput, requestId: string): Promise<{orderId:string;checkoutToken:string|null}> {
+  async create(student: StudentOrderInput, requestId: string, courseId: string): Promise<{orderId:string;checkoutToken:string|null}> {
     if (!functions) {
       throw new Error("Firebase não configurado.");
     }
@@ -61,7 +61,7 @@ export class CourseOrdersService {
     >(functions, "createTestCourseOrder");
 
     const result = await callable({
-      courseId: "118sc-icetran",
+      courseId,
       requestId,
       student,
       consent: true,
