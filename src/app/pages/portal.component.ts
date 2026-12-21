@@ -390,10 +390,33 @@ export class PortalComponent implements OnInit, OnDestroy {
 
     try {
       await this.service.login(this.email, this.password);
-    } catch {
-      this.error.set("Não foi possível entrar. Confira e-mail e senha.");
+    } catch (error) {
+      this.error.set(this.loginFailureMessage(error));
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  private loginFailureMessage(error: unknown): string {
+    const code =
+      error && typeof error === "object" && "code" in error
+        ? String((error as { code: unknown }).code)
+        : "";
+
+    switch (code) {
+      case "auth/invalid-credential":
+      case "auth/wrong-password":
+      case "auth/user-not-found":
+      case "auth/invalid-email":
+        return "E-mail ou senha incorretos. Confira os dois campos e tente de novo.";
+      case "auth/user-disabled":
+        return "Esta conta está desativada. Fale com o suporte da Sexta Marcha.";
+      case "auth/too-many-requests":
+        return "Muitas tentativas seguidas. Espere um pouco e tente de novo.";
+      case "auth/network-request-failed":
+        return "Sem conexão para entrar. Verifique a internet e tente de novo.";
+      default:
+        return "Não foi possível entrar. Confira o e-mail e a senha e tente de novo.";
     }
   }
 
