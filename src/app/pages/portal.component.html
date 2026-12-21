@@ -19,14 +19,21 @@
             <label>
                 E-MAIL
                 <input name="email" type="email" autocomplete="username" placeholder="seu@email.com" [(ngModel)]="email"
-                    required />
+                    [attr.aria-invalid]="error() ? 'true' : null" required />
             </label>
 
             <label>
                 SENHA
                 <input name="password" type="password" autocomplete="current-password" placeholder="Sua senha"
-                    [(ngModel)]="password" required />
+                    [(ngModel)]="password" [attr.aria-invalid]="error() ? 'true' : null" required />
             </label>
+
+            @if (error()) {
+            <div class="auth-alert" role="alert">
+                <span class="auth-alert-icon" aria-hidden="true">!</span>
+                <p>{{ error() }}</p>
+            </div>
+            }
 
             <button class="primary-button full" type="submit" [disabled]="busy()">
                 {{ busy() ? 'Entrando...' : 'Acessar plataforma →' }}
@@ -41,12 +48,6 @@
             Ainda não é parceiro?
             <a routerLink="/cadastro-despachante">Cadastre-se</a>
         </p>
-
-        @if (error()) {
-        <p class="feedback-error" role="alert">
-            {{ error() }}
-        </p>
-        }
 
         @if (notice()) {
         <p class="feedback-notice" role="status">
