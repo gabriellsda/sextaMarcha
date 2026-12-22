@@ -491,6 +491,59 @@ export class PortalComponent implements OnInit, OnDestroy {
     return [...unique.values()];
   }
 
+  rotuloPagamento(order: CourseOrderSummary): string {
+    if (order.paymentStatus === "paid" && order.gateway !== "mercadopago") {
+      return "Pago (simulado)";
+    }
+    const rotulos: Record<string, string> = {
+      draft: "Rascunho",
+      pending: "Pendente",
+      paid: "Pago",
+      failed: "Falhou",
+      expired: "Expirado",
+      canceled: "Cancelado",
+      refunded: "Estornado",
+    };
+    return rotulos[order.paymentStatus] || order.paymentStatus;
+  }
+
+  classePagamento(status: string): string {
+    if (status === "paid") return "is-paid";
+    if (status === "pending" || status === "draft") return "is-pending";
+    return "is-failed";
+  }
+
+  rotuloMatricula(status: string): string {
+    if (!status || status === "not_requested") return "";
+    const rotulos: Record<string, string> = {
+      processing: "Em andamento",
+      confirmed: "Confirmada",
+      failed: "Falhou",
+      canceled: "Cancelada",
+      simulated_confirmed: "Confirmada (teste)",
+    };
+    return rotulos[status] || status;
+  }
+
+  classeMatricula(status: string): string {
+    if (status === "confirmed" || status === "simulated_confirmed") return "is-paid";
+    if (status === "processing") return "is-pending";
+    return "is-failed";
+  }
+
+  dataDoPedido(value: string | null | undefined): string {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   get pendingOrders() {
     return this.courseOrders
       .orders()
