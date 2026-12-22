@@ -1027,8 +1027,8 @@
                 <h2>Pedidos de cursos</h2>
 
                 <p class="muted">
-                    Acompanhe o pagamento e a matrícula
-                    de cada pedido.
+                    Pendente significa que o aluno ainda não pagou.
+                    A matrícula só aparece depois da confirmação.
                 </p>
             </div>
 
@@ -1044,10 +1044,11 @@
         }
 
         <div class="table-scroll">
-            <table>
+            <table class="orders-table">
                 <thead>
                     <tr>
                         <th>Pedido</th>
+                        <th>Aluno</th>
                         <th>Curso</th>
                         <th>Valor</th>
                         <th>Pagamento</th>
@@ -1063,14 +1064,24 @@
                     ) {
                     <tr>
                         <td>
-                            {{ order.id.slice(0, 12) }}
+                            <span class="order-id">{{ order.id.slice(0, 12) }}</span>
+                            @if (dataDoPedido(order.createdAt)) {
+                            <small class="order-date">{{ dataDoPedido(order.createdAt) }}</small>
+                            }
+                        </td>
+
+                        <td>
+                            <strong class="order-student">{{ order.studentName }}</strong>
+                            @if (order.studentEmail) {
+                            <small class="order-date">{{ order.studentEmail }}</small>
+                            }
                         </td>
 
                         <td>
                             {{ order.courseTitle }}
                         </td>
 
-                        <td>
+                        <td class="order-amount">
                             {{
                             order.amountCents / 100
                             | currency:'BRL'
@@ -1078,30 +1089,34 @@
                         </td>
 
                         <td>
-                            @if (
-                            order.environment === 'sandbox' &&
-                            order.paymentStatus === 'paid'
-                            ) {
-                            <span class="table-status">
-                                Pago (simulado)
+                            <span class="table-status" [class.is-paid]="classePagamento(order.paymentStatus) === 'is-paid'"
+                                [class.is-pending]="classePagamento(order.paymentStatus) === 'is-pending'"
+                                [class.is-failed]="classePagamento(order.paymentStatus) === 'is-failed'">
+                                {{ rotuloPagamento(order) }}
                             </span>
-                            } @else {
-                            <span class="table-status">
-                                {{ order.paymentStatus }}
-                            </span>
-                            }
                         </td>
 
                         <td>
-                            {{ order.enrollmentStatus }}
+                            @if (rotuloMatricula(order.enrollmentStatus)) {
+                            <span class="table-status"
+                                [class.is-paid]="classeMatricula(order.enrollmentStatus) === 'is-paid'"
+                                [class.is-pending]="classeMatricula(order.enrollmentStatus) === 'is-pending'"
+                                [class.is-failed]="classeMatricula(order.enrollmentStatus) === 'is-failed'">
+                                {{ rotuloMatricula(order.enrollmentStatus) }}
+                            </span>
+                            }
                         </td>
-                        <td><button type="button" class="secondary-button" (click)="regenerateCheckout(order.id)">Gerar
-                                link</button></td>
+                        <td>
+                            @if (order.paymentStatus === 'pending') {
+                            <button type="button" class="secondary-button order-link-button"
+                                (click)="regenerateCheckout(order.id)">Gerar link</button>
+                            }
+                        </td>
                     </tr>
                     } @empty {
                     <tr>
-                        <td colspan="6">
-                            Nenhum pedido de teste registrado.
+                        <td colspan="7" class="table-empty">
+                            Nenhum pedido registrado.
                         </td>
                     </tr>
                     }

@@ -390,10 +390,64 @@ th {
 }
 
 .table-status {
-  padding: 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
   background: #f0f2f5;
-  border-radius: 6px;
+  border-radius: 999px;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.table-status.is-pending {
+  background: #fff4e5;
+  color: #9a5b00;
+}
+
+.table-status.is-paid {
+  background: #e7f7ed;
+  color: #1d7a45;
+}
+
+.table-status.is-failed {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.orders-table {
+  min-width: 860px;
+}
+
+.order-id {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.order-student {
+  display: block;
+  font-size: 13px;
+}
+
+.order-date {
+  display: block;
+  margin-top: 4px;
+  color: #8b929c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.order-amount {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.order-link-button {
+  white-space: nowrap;
+  min-height: 36px;
+  padding: 8px 12px;
 }
 
 .table-empty {
